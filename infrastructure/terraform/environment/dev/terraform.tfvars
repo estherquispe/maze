@@ -1,0 +1,9 @@
+# Non-secret settings for dev. Secrets go in env vars:
+#   export TF_VAR_github_access_token=...
+#   export TF_VAR_basic_auth_password=...   (optional)
+aws_region     = "us-east-1"
+repository_url = "https://github.com/estherquispe/game"
+branch_name    = "main"
+
+# Uncomment to password-protect the dev site:
+# basic_auth_username = "dev"

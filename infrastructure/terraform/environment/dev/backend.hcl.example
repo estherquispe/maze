@@ -1,0 +1,4 @@
+# Copy to backend.hcl and fill in. The bucket must already exist
+# (versioning + default encryption recommended).
+bucket = "CHANGE-ME-terraform-state-bucket"
+region = "us-east-1"
