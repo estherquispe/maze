@@ -67,14 +67,13 @@ Auth.ready.then(() => {
     best: document.getElementById('best'),
     level: document.getElementById('level'),
     lives: document.getElementById('lives'),
-    list: document.getElementById('scoreList'),
   };
 
   // ---- State ------------------------------------------------------------
   let grid, orbsLeft, playerStart, wallLayer;
   let player, wisps = [];
   let score = 0, lives = 3, level = 1;
-  let highScore = Scores.best();
+  let highScore = 0;
   let state = 'title';          // title | ready | play | dying | levelclear | gameover | paused
   let pausedFrom = null;
   let stateTimer = 0;
@@ -324,9 +323,7 @@ Auth.ready.then(() => {
 
   function gameOver() {
     setState('gameover');
-    const list = Scores.submit({ name: 'Player', score, level });
-    highScore = Math.max(highScore, score);
-    renderScores(list);
+    Scores.submit({ score, level });
   }
 
   function updatePlay(dt) {
@@ -639,28 +636,9 @@ Auth.ready.then(() => {
   // ---- HUD / scores -----------------------------------------------------
   const last = {};
   function hud() {
-    const vals = { score, best: highScore, level, lives: Math.max(lives, 0) };
+    const vals = { score, best: Math.max(highScore, Scores.best()), level, lives: Math.max(lives, 0) };
     for (const k in vals) {
       if (last[k] !== vals[k]) { ui[k].textContent = vals[k]; last[k] = vals[k]; }
-    }
-  }
-
-  function renderScores(list = Scores.top()) {
-    ui.list.replaceChildren();
-    if (!list.length) {
-      const li = document.createElement('li');
-      li.className = 'empty';
-      li.textContent = 'No scores yet — be the first!';
-      ui.list.append(li);
-      return;
-    }
-    for (const s of list) {
-      const li = document.createElement('li');
-      li.textContent = `${s.score} — ${s.name} `;
-      const meta = document.createElement('span');
-      meta.textContent = `(level ${s.level})`;
-      li.append(meta);
-      ui.list.append(li);
     }
   }
 
@@ -686,9 +664,10 @@ Auth.ready.then(() => {
   }
 
   window.addEventListener('keydown', e => {
+    if (e.target.closest?.('input')) return; // typing the nickname
     const dir = KEYS[e.key];
     if (dir) { e.preventDefault(); steer(dir); return; }
-    if (e.target.id === 'signOut') return; // let Enter / Space press the button
+    if (e.target.closest?.('button')) return; // let Enter / Space press the button
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startIfIdle(); }
     else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
     else if (e.key === 'm' || e.key === 'M') muted = !muted;
@@ -734,6 +713,5 @@ Auth.ready.then(() => {
 
   loadLevel();
   resetPositions();
-  renderScores();
   requestAnimationFrame(frame);
 });

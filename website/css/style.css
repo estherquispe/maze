@@ -103,6 +103,23 @@ canvas {
 .scores ol { margin: 0; padding-left: 1.4em; font-variant-numeric: tabular-nums; }
 .scores li { padding: 2px 0; }
 .scores li span { color: var(--muted); font-size: 0.85em; }
+.scores .you { color: var(--warm); font-weight: 600; }
+.nickname { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.9rem; }
+.nickname label { color: var(--muted); }
+.nickname input {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 220px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 16px; /* smaller text makes iPhones zoom in */
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid #2a3a60;
+  border-radius: 8px;
+}
+.nickname input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.score-message { min-height: 1.3em; margin: 8px 0 0; color: var(--muted); font-size: 0.85rem; }
 .scores .empty { list-style: none; margin-left: -1.4em; color: var(--muted); }
 
 .gate {

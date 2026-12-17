@@ -45,3 +45,19 @@ module "cognito" {
   allow_self_signup   = true
   deletion_protection = false # dev only: lets terraform destroy remove the pool
 }
+
+module "scores_api" {
+  source = "../../modules/scores-api"
+
+  name = "${var.project}-${var.environment}"
+
+  cognito_user_pool_id = module.cognito.user_pool_id
+  cognito_client_id    = module.cognito.client_id
+
+  # Browsers send the origin without the final slash.
+  allowed_origins = [for url in local.site_urls : trimsuffix(url, "/")]
+
+  # dev only: no backups, and terraform destroy can remove the table.
+  deletion_protection    = false
+  point_in_time_recovery = false
+}

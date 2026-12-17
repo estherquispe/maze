@@ -38,3 +38,8 @@ output "cognito_login_domain" {
   description = "Base URL of the Cognito login page."
   value       = module.cognito.login_domain
 }
+
+output "scores_api_url" {
+  description = "Base URL of the scores API."
+  value       = module.scores_api.api_url
+}

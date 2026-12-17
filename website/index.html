@@ -46,6 +46,12 @@
     <section class="scores">
       <h2>Top scores</h2>
       <ol id="scoreList"></ol>
+      <form class="nickname" id="nicknameForm" novalidate>
+        <label for="nickname">Nickname</label>
+        <input id="nickname" maxlength="16" autocomplete="nickname" spellcheck="false">
+        <button type="submit" class="btn btn-small">Save</button>
+      </form>
+      <p class="score-message" id="scoreMessage" role="status"></p>
     </section>
   </main>
 

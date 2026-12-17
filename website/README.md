@@ -30,9 +30,9 @@ Controls: arrows / WASD, Enter to start, P to pause, M to mute. Swipe or the on-
 ```
 index.html        page + HUD + scoreboard
 css/style.css     styling
-js/config.js      runtime config (Cognito ids; API URL empty until the score API exists)
+js/config.js      runtime config (Cognito ids and score API URL)
 js/auth.js        Cognito sign-in and sign-out; the game starts after it
-js/scores.js      high-score storage (localStorage now; the only file to swap for the API)
+js/scores.js      shared top 10: calls the score API, nickname form
 js/game.js        game engine: maze, movement, wisp AI, rendering, input
 ```
 
@@ -41,10 +41,10 @@ js/game.js        game engine: maze, movement, wisp AI, rendering, input
 | Piece | Service | Role |
 |---|---|---|
 | Hosting + CI/CD | AWS Amplify Hosting | Deploy the static site from the git repo on every push |
-| Sign-in | Amazon Cognito user pool | Players sign up / log in; the ID token identifies them |
-| Score API | API Gateway (HTTP API) + Lambda | `POST /scores` (authenticated), `GET /scores` (public top 10) |
+| Sign-in | Amazon Cognito user pool | Players sign up / log in; the access token identifies them |
+| Score API | API Gateway (HTTP API) + Lambda | `POST /scores` and `GET /scores` (top 10), both for signed-in players only |
 | Storage | DynamoDB | Scores table, plus a GSI for the leaderboard query |
 
 Phase 1 (done): playable static game with local high scores.
-Phase 2: put it in git and deploy to Amplify Hosting.
-Phase 3: Cognito sign-in, then the Lambda + DynamoDB score API, wired through `js/config.js` and `js/scores.js`.
+Phase 2 (done): put it in git and deploy to Amplify Hosting.
+Phase 3 (done): Cognito sign-in, then the Lambda + DynamoDB score API, wired through `js/config.js` and `js/scores.js`.

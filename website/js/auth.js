@@ -102,8 +102,23 @@ window.Auth = (() => {
 
     const tokens = load(TOKENS);
     if (!tokens) return null;
-    if (claims(tokens.id).exp > Date.now() / 1000 + EXPIRY_MARGIN) return tokens;
-    return requestTokens({ grant_type: 'refresh_token', refresh_token: tokens.refresh });
+    return renewIfExpired(tokens);
+  }
+
+  // Renewal works once per refresh token, so simultaneous calls share the same request.
+  let renewal = null;
+  function renewIfExpired(tokens) {
+    if (claims(tokens.access).exp > Date.now() / 1000 + EXPIRY_MARGIN) return tokens;
+    renewal ??= requestTokens({ grant_type: 'refresh_token', refresh_token: tokens.refresh })
+      .finally(() => { renewal = null; });
+    return renewal;
+  }
+
+  // A valid access token for the API. Fails if the player has to sign in again.
+  async function accessToken() {
+    const tokens = load(TOKENS);
+    if (!tokens) throw new Error('Not signed in');
+    return (await renewIfExpired(tokens)).access;
   }
 
   // ---- Page -------------------------------------------------------------
@@ -125,7 +140,8 @@ window.Auth = (() => {
   const ready = new Promise(resolve => {
     restoreSession().then(tokens => {
       if (!tokens) { showGate('Sign in to play.'); return; }
-      const user = { email: claims(tokens.id).email };
+      const { sub, email } = claims(tokens.id);
+      const user = { id: sub, email };
       el('userEmail').textContent = user.email;
       el('gate').hidden = true;
       el('app').hidden = false;
@@ -136,5 +152,5 @@ window.Auth = (() => {
     });
   });
 
-  return { ready, logout };
+  return { ready, accessToken, logout };
 })();
