@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glow Maze</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hud">
+      <h1>Glow Maze</h1>
+      <dl class="stats">
+        <div><dt>Score</dt><dd id="score">0</dd></div>
+        <div><dt>Best</dt><dd id="best">0</dd></div>
+        <div><dt>Level</dt><dd id="level">1</dd></div>
+        <div><dt>Lives</dt><dd id="lives">3</dd></div>
+      </dl>
+    </header>
+
+    <div class="stage">
+      <canvas id="game" aria-label="Glow Maze game board"></canvas>
+    </div>
+
+    <div class="dpad" aria-label="Touch controls">
+      <button type="button" data-dir="up" aria-label="Up">▲</button>
+      <button type="button" data-dir="left" aria-label="Left">◀</button>
+      <button type="button" data-dir="down" aria-label="Down">▼</button>
+      <button type="button" data-dir="right" aria-label="Right">▶</button>
+    </div>
+
+    <p class="help">Arrows / WASD to move · Enter to start · P to pause · M to mute</p>
+
+    <section class="scores">
+      <h2>Top scores</h2>
+      <ol id="scoreList"></ol>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/scores.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

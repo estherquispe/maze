@@ -2,7 +2,7 @@
 #   export TF_VAR_github_access_token=...
 #   export TF_VAR_basic_auth_password=...   (optional)
 aws_region     = "us-east-1"
-repository_url = "https://github.com/estherquispe/game"
+repository_url = "https://github.com/estherquispe/maze"
 branch_name    = "main"
 
 # Uncomment to password-protect the dev site:
