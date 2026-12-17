@@ -3,6 +3,8 @@
 An original maze-chase game built as a plain static website (HTML, CSS, vanilla JS, no build step).
 You are a firefly collecting light orbs while shadow wisps hunt you; lanterns make the wisps flee.
 
+**Christmas edition:** for now you are Santa collecting snowflakes, and gifts make the naughty baubles flee.
+
 ## Run locally
 
 Serve the folder on port 8000. Sign-in only works on `http://localhost:8000/`, the local URL registered in Cognito:

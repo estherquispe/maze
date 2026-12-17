@@ -1,6 +1,7 @@
 // Glow Maze — an original maze-chase game.
-// You are a firefly collecting light orbs; shadow wisps hunt you.
-// Grab a lantern and the wisps flee — catch them for bonus points.
+// Christmas edition: you are Santa collecting snowflakes; naughty baubles hunt you.
+// Grab a gift and the baubles flee — catch them for bonus points.
+// In the code they keep their original names: orbs, lanterns and wisps.
 // Runs only after sign-in (see auth.js).
 Auth.ready.then(() => {
   'use strict';
@@ -84,11 +85,39 @@ Auth.ready.then(() => {
 
   // ---- Sound (tiny WebAudio blips, created on first user gesture) -------
   let audio = null, muted = false, orbToggle = false;
-  function sfx(type) {
-    if (muted) return;
+  function audioReady() {
+    if (muted) return false;
     if (!audio) {
-      try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+      try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch { return false; }
     }
+    return true;
+  }
+
+  // Opening bars of "Jingle Bells" (public domain): [frequency, beats].
+  const JINGLE = [
+    [659, 1], [659, 1], [659, 2], [659, 1], [659, 1], [659, 2],
+    [659, 1], [784, 1], [523, 1.5], [587, 0.5], [659, 3],
+  ];
+  function jingle() {
+    if (!audioReady()) return;
+    let t = audio.currentTime + 0.05;
+    for (const [freq, beats] of JINGLE) {
+      const dur = beats * 0.14;
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = 'triangle';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.07, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(audio.destination);
+      o.start(t);
+      o.stop(t + dur);
+      t += dur;
+    }
+  }
+
+  function sfx(type) {
+    if (!audioReady()) return;
     const presets = {
       orb:     [orbToggle ? 740 : 880, 0.05, 'square', 0.025],
       lantern: [220, 0.35, 'sawtooth', 0.05],
@@ -147,6 +176,7 @@ Auth.ready.then(() => {
     loadLevel();
     resetPositions();
     setState('ready', 2);
+    jingle();
   }
 
   function setState(s, timer = 0) { state = s; stateTimer = timer; }
@@ -400,42 +430,69 @@ Auth.ready.then(() => {
         if (isWall(x, y + 1)) { g.moveTo(cx, cy); g.lineTo(cx, cy + TILE); }
       }
     }
-    // Neon tube: glowing outer stroke, dark core.
-    g.strokeStyle = '#2ad4b8';
+    // Garland: glowing green branch with a darker core.
+    g.strokeStyle = '#1f8a4c';
     g.lineWidth = TILE * 0.42;
-    g.shadowColor = '#2ad4b8';
-    g.shadowBlur = 12;
+    g.shadowColor = '#1f8a4c';
+    g.shadowBlur = 10;
     g.stroke();
     g.shadowBlur = 0;
-    g.strokeStyle = '#0b2a30';
-    g.lineWidth = TILE * 0.2;
+    g.strokeStyle = '#0f5130';
+    g.lineWidth = TILE * 0.22;
     g.stroke();
     return c;
   }
+
+  const LIGHTS = ['#ff4d6d', '#ffd166', '#4dd6ff', '#ff9ecb'];
 
   function drawBoard() {
     ctx.fillStyle = '#05080f';
     ctx.fillRect(0, 0, W, H);
     ctx.drawImage(wallLayer, 0, 0, W, H);
 
+    const flakes = new Path2D();
     for (let y = 0; y < ROWS; y++) {
       for (let x = 0; x < COLS; x++) {
         const t = grid[y][x];
         const cx = x * TILE + TILE / 2, cy = y * TILE + TILE / 2;
         if (t === '.') {
-          ctx.fillStyle = '#ffe9a8';
-          ctx.beginPath(); ctx.arc(cx, cy, 2.4, 0, Math.PI * 2); ctx.fill();
+          for (let a = 0; a < 3; a++) {
+            const dx = Math.cos(a * Math.PI / 3) * 3.6, dy = Math.sin(a * Math.PI / 3) * 3.6;
+            flakes.moveTo(cx - dx, cy - dy); flakes.lineTo(cx + dx, cy + dy);
+          }
         } else if (t === 'o') {
-          const pulse = 5 + Math.sin(time * 6) * 1.5;
-          ctx.shadowColor = '#ffb347'; ctx.shadowBlur = 16;
-          ctx.fillStyle = '#ffb347';
-          ctx.beginPath(); ctx.arc(cx, cy, pulse, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0;
+          drawGift(cx, cy);
         } else if (t === '-') {
-          ctx.strokeStyle = '#ff9ecb'; ctx.lineWidth = 3;
+          ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(x * TILE, cy); ctx.lineTo(x * TILE + TILE, cy); ctx.stroke();
+        } else if (t === '#' && (x + y) % 2 === 0) {
+          // Fairy lights twinkle out of step with each other.
+          const i = (x * 7 + y * 3) / 2;
+          ctx.globalAlpha = 0.55 + 0.45 * Math.sin(time * 2.5 + i);
+          ctx.fillStyle = LIGHTS[i % LIGHTS.length];
+          ctx.beginPath(); ctx.arc(cx, cy, 2.6, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
         }
       }
+    }
+    ctx.strokeStyle = '#e4f4ff'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+    ctx.stroke(flakes);
+  }
+
+  function drawGift(cx, cy) {
+    const s = 7.5 + Math.sin(time * 6) * 0.9; // half the box size
+    ctx.shadowColor = '#ff5a6e'; ctx.shadowBlur = 14;
+    ctx.fillStyle = '#d7263d';
+    ctx.fillRect(cx - s, cy - s * 0.7, s * 2, s * 1.7);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(cx - s * 0.18, cy - s * 0.7, s * 0.36, s * 1.7);
+    ctx.fillRect(cx - s, cy - s * 0.05, s * 2, s * 0.36);
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.8;
+    for (const side of [-1, 1]) { // bow
+      ctx.beginPath();
+      ctx.ellipse(cx + side * s * 0.38, cy - s * 0.95, s * 0.38, s * 0.22, side * -0.4, 0, Math.PI * 2);
+      ctx.stroke();
     }
   }
 
@@ -448,31 +505,46 @@ Auth.ready.then(() => {
     ctx.globalAlpha = alpha;
 
     const glow = ctx.createRadialGradient(px, py, 0, px, py, TILE * 1.2);
-    glow.addColorStop(0, 'rgba(255, 214, 102, 0.5)');
+    glow.addColorStop(0, 'rgba(255, 214, 102, 0.45)');
     glow.addColorStop(1, 'rgba(255, 214, 102, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.arc(px, py, TILE * 1.2 * scale, 0, Math.PI * 2); ctx.fill();
 
-    // Wings, perpendicular to the facing direction.
-    const flap = player.dir ? Math.sin(time * 32) * 0.5 + 0.5 : 0.4;
-    const nx = -f.y, ny = f.x;
-    ctx.fillStyle = 'rgba(200, 240, 255, 0.55)';
-    for (const s of [-1, 1]) {
+    // Santa, drawn around (0, 0) with r as head radius. He bobs while walking.
+    const r = TILE * 0.36;
+    const bob = player.dir ? Math.sin(time * 18) * 1.2 : 0;
+    const back = player.face === 'left' ? 1 : -1; // the hat tip trails behind
+    const circle = (x, y, radius, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+    };
+    ctx.translate(px, py + bob + r * 0.2);
+    ctx.scale(scale, scale);
+
+    // Beard, then face on top of it.
+    for (const [x, y, size] of [[-0.75, 0.3, 0.42], [0.75, 0.3, 0.42], [-0.45, 0.75, 0.45], [0.45, 0.75, 0.45], [0, 0.95, 0.45]]) {
+      circle(x * r, y * r, size * r, '#ffffff');
+    }
+    circle(0, 0, r * 0.85, '#ffd2b0');
+    for (const side of [-1, 1]) {
+      circle(side * r * 0.3 + f.x * r * 0.15, -r * 0.08 + f.y * r * 0.1, r * 0.13, '#2b1a12');
+      ctx.fillStyle = '#ffffff'; // moustache
       ctx.beginPath();
-      ctx.ellipse(
-        px + nx * s * TILE * 0.28 * scale - f.x * TILE * 0.08,
-        py + ny * s * TILE * 0.28 * scale - f.y * TILE * 0.08,
-        TILE * 0.22 * scale, TILE * 0.1 * (0.5 + flap) * scale,
-        Math.atan2(ny, nx), 0, Math.PI * 2);
+      ctx.ellipse(side * r * 0.32, r * 0.48, r * 0.42, r * 0.22, side * 0.3, 0, Math.PI * 2);
       ctx.fill();
     }
+    circle(f.x * r * 0.15, r * 0.22, r * 0.17, '#f0806a');
 
-    ctx.fillStyle = '#ffd166';
-    ctx.beginPath(); ctx.arc(px, py, TILE * 0.3 * scale, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#5a3d0a';
+    // Hat, brim and pompom.
+    ctx.fillStyle = '#d7263d';
     ctx.beginPath();
-    ctx.arc(px + f.x * TILE * 0.2 * scale, py + f.y * TILE * 0.2 * scale, TILE * 0.11 * scale, 0, Math.PI * 2);
+    ctx.moveTo(-r * 0.88, -r * 0.4);
+    ctx.quadraticCurveTo(-r * 0.5 + back * r * 0.2, -r * 1.6, back * r * 1.15, -r * 1.2);
+    ctx.quadraticCurveTo(back * r * 0.9, -r * 0.9, r * 0.88, -r * 0.4);
     ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = r * 0.36; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-r * 0.8, -r * 0.45); ctx.lineTo(r * 0.8, -r * 0.45); ctx.stroke();
+    circle(back * r * 1.2, -r * 1.15, r * 0.28, '#ffffff');
     ctx.restore();
   }
 
@@ -485,21 +557,24 @@ Auth.ready.then(() => {
     if (w.state !== 'eaten') {
       let color = w.color;
       if (w.frightened) color = (frightTimer < 2 && Math.floor(time * 8) % 2) ? '#e8f0ff' : '#5b7cff';
-      const sway = Math.sin(time * 10 + w.start.x) * r * 0.35;
+      // Bauble: gold cap with a loop, round body, white band and a highlight.
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(x, y - r * 1.4, r * 0.22, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(x - r * 0.3, y - r * 1.2, r * 0.6, r * 0.35);
       ctx.shadowColor = color; ctx.shadowBlur = 14;
       ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(x + sway, y - r * 1.45);
-      ctx.quadraticCurveTo(x + r * 1.05, y - r * 0.3, x + r, y + r * 0.2);
-      ctx.arc(x, y + r * 0.2, r, 0, Math.PI);
-      ctx.quadraticCurveTo(x - r * 1.05, y - r * 0.3, x + sway, y - r * 1.45);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
       ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'; ctx.lineWidth = r * 0.16;
+      ctx.beginPath(); ctx.arc(x, y - r * 0.55, r * 1.2, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.beginPath(); ctx.ellipse(x - r * 0.5, y - r * 0.55, r * 0.2, r * 0.12, -0.7, 0, Math.PI * 2); ctx.fill();
     }
 
     const d = w.dir ? DIRS[w.dir] : { x: 0, y: 0 };
     for (const s of [-1, 1]) {
-      const ex = x + s * r * 0.38, ey = y + r * 0.05;
+      const ex = x + s * r * 0.38, ey = y - r * 0.05;
       if (w.frightened) {
         ctx.fillStyle = '#e8f0ff';
         ctx.beginPath(); ctx.arc(ex, ey, r * 0.12, 0, Math.PI * 2); ctx.fill();
@@ -544,18 +619,19 @@ Auth.ready.then(() => {
     }
 
     const msgY = 11 * TILE + TILE / 2;
-    if (state === 'ready') drawText('GET READY', msgY);
+    if (state === 'ready') drawText('HO HO HO!', msgY);
     if (state === 'levelclear') drawText(`LEVEL ${level} CLEAR!`, msgY, 22, '#2ad4b8');
     if (state === 'paused') drawOverlay([['PAUSED', 28], ['press P to resume', 14, '#8b96b8']]);
     if (state === 'title') drawOverlay([
       ['GLOW MAZE', 34],
-      ['Collect every light orb. Avoid the wisps.', 14, '#e6ecff'],
-      ['Lanterns make wisps flee — catch them!', 14, '#e6ecff'],
+      ['Help Santa collect every snowflake!', 14, '#e6ecff'],
+      ['Gifts make the naughty baubles flee — catch them!', 14, '#e6ecff'],
       ['press Enter or tap to start', 15, '#2ad4b8'],
     ]);
     if (state === 'gameover') drawOverlay([
       ['GAME OVER', 32, '#ff4d6d'],
       [`score ${score}`, 18, '#e6ecff'],
+      ['Merry Christmas!', 18],
       ['press Enter or tap to play again', 15, '#2ad4b8'],
     ]);
   }

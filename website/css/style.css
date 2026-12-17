@@ -143,3 +143,26 @@ canvas {
 }
 .btn:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
 .btn-small { padding: 4px 12px; font-weight: 400; color: var(--text); background: var(--panel); border-color: #2a3a60; }
+
+/* Christmas edition: falling snow, above the body background and behind the content.
+   The layer is one 240px tile taller than the screen and slides down by exactly one tile,
+   so the loop is seamless. It falls only on the sign-in page: moving it behind the game
+   lowers the frame rate, so there it stays still. */
+body { isolation: isolate; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: -240px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 30px 40px, rgba(255, 255, 255, 0.7) 2px, transparent 3px),
+    radial-gradient(circle at 190px 70px, rgba(255, 255, 255, 0.4) 1px, transparent 2px),
+    radial-gradient(circle at 130px 130px, rgba(255, 255, 255, 0.5) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 70px 200px, rgba(255, 255, 255, 0.4) 1px, transparent 2px),
+    radial-gradient(circle at 215px 215px, rgba(255, 255, 255, 0.6) 2px, transparent 3px);
+  background-size: 240px 240px;
+}
+body:has(#gate:not([hidden]))::before { animation: snow 9s linear infinite; }
+@keyframes snow { to { transform: translateY(240px); } }
+@media (prefers-reduced-motion: reduce) { body:has(#gate:not([hidden]))::before { animation: none; } }
