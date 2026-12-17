@@ -44,3 +44,15 @@ variable "basic_auth_password" {
   default     = null
   sensitive   = true
 }
+
+variable "domain_name" {
+  description = "Optional custom domain, with its Route 53 zone in this AWS account (e.g. example.com)."
+  type        = string
+  default     = null
+}
+
+variable "subdomain_prefix" {
+  description = "Subdomain for the site (e.g. game). Empty means the root domain."
+  type        = string
+  default     = ""
+}

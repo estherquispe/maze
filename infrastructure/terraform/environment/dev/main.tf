@@ -13,15 +13,22 @@ module "amplify" {
   basic_auth_username = var.basic_auth_username
   basic_auth_password = var.basic_auth_password
 
+  # Amplify creates the certificate and the Route 53 records itself.
+  domain_name      = var.domain_name
+  subdomain_prefix = var.subdomain_prefix
+
   # Tags come from the provider's default_tags.
 }
 
 locals {
   # Cognito needs an exact match, so keep the final slash.
-  site_urls = [
-    "${module.amplify.branch_url}/",
-    "http://localhost:8000/",
-  ]
+  site_urls = concat(
+    [
+      "${module.amplify.branch_url}/",
+      "http://localhost:8000/",
+    ],
+    var.domain_name == null ? [] : ["${module.amplify.custom_domain_url}/"],
+  )
 }
 
 module "cognito" {

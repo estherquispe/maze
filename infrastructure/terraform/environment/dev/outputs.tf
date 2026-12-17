@@ -8,6 +8,11 @@ output "site_url" {
   value       = module.amplify.branch_url
 }
 
+output "custom_domain_url" {
+  description = "Site URL on the custom domain, if one is set."
+  value       = module.amplify.custom_domain_url
+}
+
 output "first_build_command" {
   description = "Run once after the first apply to trigger the initial deploy."
   value       = module.amplify.first_build_command
