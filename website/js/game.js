@@ -1,7 +1,8 @@
 // Glow Maze — an original maze-chase game.
 // You are a firefly collecting light orbs; shadow wisps hunt you.
 // Grab a lantern and the wisps flee — catch them for bonus points.
-(() => {
+// Runs only after sign-in (see auth.js).
+Auth.ready.then(() => {
   'use strict';
 
   // ---- Map --------------------------------------------------------------
@@ -611,6 +612,7 @@
   window.addEventListener('keydown', e => {
     const dir = KEYS[e.key];
     if (dir) { e.preventDefault(); steer(dir); return; }
+    if (e.target.id === 'signOut') return; // let Enter / Space press the button
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startIfIdle(); }
     else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') togglePause();
     else if (e.key === 'm' || e.key === 'M') muted = !muted;
@@ -658,4 +660,4 @@
   resetPositions();
   renderScores();
   requestAnimationFrame(frame);
-})();
+});

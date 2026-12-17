@@ -8,6 +8,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -53,8 +54,8 @@ h1 {
 .stats dd { margin: 2px 0 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 
 .stage {
-  width: min(100%, calc((100vh - 150px) * 456 / 504));
-  width: min(100%, calc((100dvh - 150px) * 456 / 504));
+  width: min(100%, calc((100vh - 190px) * 456 / 504));
+  width: min(100%, calc((100dvh - 190px) * 456 / 504));
   min-width: 260px;
   aspect-ratio: 456 / 504;
 }
@@ -103,3 +104,42 @@ canvas {
 .scores li { padding: 2px 0; }
 .scores li span { color: var(--muted); font-size: 0.85em; }
 .scores .empty { list-style: none; margin-left: -1.4em; color: var(--muted); }
+
+.gate {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.gate p { margin: 0; color: var(--muted); }
+
+.account {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.account span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.btn {
+  flex: none;
+  padding: 10px 24px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn:focus-visible { outline: 2px solid var(--warm); outline-offset: 2px; }
+.btn-small { padding: 4px 12px; font-weight: 400; color: var(--text); background: var(--panel); border-color: #2a3a60; }

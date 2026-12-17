@@ -12,3 +12,24 @@ output "first_build_command" {
   description = "Run once after the first apply to trigger the initial deploy."
   value       = module.amplify.first_build_command
 }
+
+# Values for website/js/config.js. None of them are secrets.
+output "cognito_region" {
+  description = "Cognito region."
+  value       = module.cognito.region
+}
+
+output "cognito_user_pool_id" {
+  description = "Cognito user pool ID."
+  value       = module.cognito.user_pool_id
+}
+
+output "cognito_client_id" {
+  description = "Cognito app client ID."
+  value       = module.cognito.client_id
+}
+
+output "cognito_login_domain" {
+  description = "Base URL of the Cognito login page."
+  value       = module.cognito.login_domain
+}

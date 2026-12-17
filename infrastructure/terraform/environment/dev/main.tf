@@ -15,3 +15,26 @@ module "amplify" {
 
   # Tags come from the provider's default_tags.
 }
+
+locals {
+  # Cognito needs an exact match, so keep the final slash.
+  site_urls = [
+    "${module.amplify.branch_url}/",
+    "http://localhost:8000/",
+  ]
+}
+
+module "cognito" {
+  source = "../../modules/cognito"
+
+  name = "${var.project}-${var.environment}"
+
+  # The Amplify app ID makes the prefix unique in the region.
+  domain_prefix = "${var.project}-${var.environment}-${module.amplify.app_id}"
+
+  callback_urls = local.site_urls
+  logout_urls   = local.site_urls
+
+  allow_self_signup   = true
+  deletion_protection = false # dev only: lets terraform destroy remove the pool
+}

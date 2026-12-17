@@ -5,7 +5,7 @@ You are a firefly collecting light orbs while shadow wisps hunt you; lanterns ma
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the folder:
+Serve the folder on port 8000. Sign-in only works on `http://localhost:8000/`, the local URL registered in Cognito:
 
 ```bash
 python3 -m http.server 8000   # then open http://localhost:8000
@@ -15,7 +15,7 @@ Or with Docker (nginx, non-root, port 8080):
 
 ```bash
 docker build -t glow-maze .
-docker run -d --name glow-maze -p 8080:8080 glow-maze   # then open http://localhost:8080
+docker run -d --name glow-maze -p 8000:8080 glow-maze   # then open http://localhost:8000
 docker rm -f glow-maze                                   # stop and remove it
 ```
 
@@ -28,7 +28,8 @@ Controls: arrows / WASD, Enter to start, P to pause, M to mute. Swipe or the on-
 ```
 index.html        page + HUD + scoreboard
 css/style.css     styling
-js/config.js      runtime config (API URL, Cognito ids) — empty until the AWS phase
+js/config.js      runtime config (Cognito ids; API URL empty until the score API exists)
+js/auth.js        Cognito sign-in and sign-out; the game starts after it
 js/scores.js      high-score storage (localStorage now; the only file to swap for the API)
 js/game.js        game engine: maze, movement, wisp AI, rendering, input
 ```
